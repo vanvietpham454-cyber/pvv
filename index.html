@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AZOTA AI - Học tập thông minh</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#1e293b}
+header{background:white;padding:17px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e7eb}
+.logo{font-size:25px;font-weight:bold;color:#2563eb}
+button{border:0;border-radius:9px;padding:11px 17px;background:#2563eb;color:white;cursor:pointer;font-weight:bold}
+button:hover{opacity:.85}
+.secondary{background:#e8efff;color:#2563eb}
+.container{max-width:1100px;margin:30px auto;padding:0 18px}
+.card{background:white;border-radius:15px;padding:22px;margin-bottom:18px;box-shadow:0 3px 15px #00000008}
+h1,h2,h3{margin-top:0}
+input,textarea,select{width:100%;padding:12px;border:1px solid #dbe1ea;border-radius:9px;margin:7px 0 14px;font-size:15px}
+textarea{min-height:90px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.feature{background:white;padding:20px;border-radius:14px;border:1px solid #e5eaf2}
+.hidden{display:none}
+.question{padding:16px;background:#f8fafc;border-radius:10px;margin:12px 0}
+.option{display:block;padding:9px;cursor:pointer}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{margin:3px}
+.muted{color:#64748b}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">AZOTA AI</div>
+  <nav>
+    <button onclick="show('home')">Trang chủ</button>
+    <button onclick="show('dashboard')">Quản lý đề</button>
+    <button onclick="show('create')">Tạo đề</button>
+  </nav>
+</header>
+
+<main class="container">
+
+<section id="home">
+  <div class="card" style="text-align:center;padding:55px 20px">
+    <h1 style="font-size:36px;color:#2563eb">AZOTA AI</h1>
+    <h2>Nền tảng tạo đề thi và luyện tập thông minh</h2>
+    <p class="muted">Tự tạo đề thi, luyện tập, chấm điểm và quản lý câu hỏi.</p>
+    <button onclick="show('create')">+ Tạo đề thi ngay</button>
+    <button class="secondary" onclick="show('dashboard')">Ngân hàng đề thi</button>
+  </div>
+
+  <div class="grid">
+    <div class="feature"><h3>🤖 AI tạo đề</h3><p>Hỗ trợ xây dựng câu hỏi từ tài liệu.</p></div>
+    <div class="feature"><h3>📚 Ngân hàng đề</h3><p>Lưu trữ và quản lý đề thi.</p></div>
+    <div class="feature"><h3>⏱️ Thi trực tuyến</h3><p>Làm bài với đồng hồ đếm ngược.</p></div>
+    <div class="feature"><h3>📊 Chấm điểm</h3><p>Tự động tính điểm và kết quả.</p></div>
+  </div>
+</section>
+
+<section id="create" class="hidden">
+  <div class="card">
+    <h2>➕ Tạo đề thi mới</h2>
+    <label>Tên đề thi</label>
+    <input id="examName" placeholder="Ví dụ: Kiểm tra Toán 10">
+    <label>Thời gian làm bài (phút)</label>
+    <input id="examTime" type="number" value="45" min="1">
+    <label>Chế độ tạo đề</label>
+    <select id="createMode" onchange="toggleMode()">
+      <option value="manual">Tạo câu hỏi thủ công</option>
+      <option value="ai">Tạo câu hỏi bằng AI từ tài liệu</option>
+    </select>
+  </div>
+
+  <div id="manualArea" class="card">
+    <h3>Danh sách câu hỏi</h3>
+    <div id="questionEditor"></div>
+    <button onclick="addQuestion()">+ Thêm câu hỏi</button>
+    <button onclick="saveExam()">Lưu đề thi</button>
+  </div>
+
+  <div id="aiArea" class="card hidden">
+    <h3>🤖 Tạo đề từ tài liệu bằng AI</h3>
+    <p class="muted">Chọn tài liệu Word, PowerPoint hoặc PDF để gửi đến hệ thống AI.</p>
+    <input type="file" id="document" accept=".docx,.pptx,.pdf">
+    <label>Số lượng câu hỏi</label>
+    <input type="number" id="aiCount" value="20" min="1" max="100">
+    <button onclick="generateAI()">Phân tích tài liệu bằng AI</button>
+    <p id="aiStatus" class="muted"></p>
+    <div id="aiResult"></div>
+  </div>
+</section>
+
+<section id="dashboard" class="hidden">
+  <div class="card">
+    <h2>📚 Ngân hàng đề thi</h2>
+    <div id="examList"></div>
+  </div>
+</section>
+
+<section id="taking" class="hidden">
+  <div class="card">
+    <h2 id="takingTitle"></h2>
+    <h3 id="timer" style="color:#2563eb"></h3>
+    <div id="quizContent"></div>
+    <button onclick="submitExam()">Nộp bài</button>
+  </div>
+</section>
+
+<section id="result" class="hidden">
+  <div class="card">
+    <h2>📊 Kết quả bài thi</h2>
+    <h1 id="score" style="color:#2563eb"></h1>
+    <div id="review"></div>
+    <button onclick="show('dashboard')">Quay lại ngân hàng đề</button>
+  </div>
+</section>
+
+</main>
+
+<script>
+let questions=[];
+let exams=JSON.parse(localStorage.getItem("azota_exams")||"[]");
+let currentExam=null;
+let answers={};
+let timerInterval=null;
+let secondsLeft=0;
+
+function show(id){
+  document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  if(id==="dashboard")renderExams();
+}
+
+function toggleMode(){
+  let mode=document.getElementById("createMode").value;
+  document.getElementById("manualArea").classList.toggle("hidden",mode!=="manual");
+  document.getElementById("aiArea").classList.toggle("hidden",mode!=="ai");
+}
+
+function addQuestion(data={}){
+  let index=questions.length;
+  questions.push({
+    question:data.question||"",
+    options:data.options||["","","",""],
+    answer:data.answer||"A"
+  });
+  renderEditor();
+}
+
+function renderEditor(){
+  let area=document.getElementById("questionEditor");
+  area.innerHTML="";
+  questions.forEach((q,i)=>{
+    let div=document.createElement("div");
+    div.className="question";
+    div.innerHTML=`
+      <h3>Câu ${i+1}</h3>
+      <textarea placeholder="Nhập nội dung câu hỏi"></textarea>
+      <div class="options"></div>
+      <label>Đáp án đúng</label>
+      <select>
+        <option>A</option><option>B</option>
+        <option>C</option><option>D</option>
+      </select>
+      <button class="secondary">Xóa câu hỏi</button>`;
+    div.querySelector("textarea").value=q.question;
+    let opts=div.querySelector(".options");
+    ["A","B","C","D"].forEach((letter,j)=>{
+      let input=document.createElement("input");
+      input.placeholder="Đáp án "+letter;
+      input.value=q.options[j];
+      input.oninput=()=>q.options[j]=input.value;
+      opts.appendChild(input);
+    });
+    div.querySelector("textarea").oninput=e=>q.question=e.target.value;
+    div.querySelector("select").value=q.answer;
+    div.querySelector("select").onchange=e=>q.answer=e.target.value;
+    div.querySelector("button").onclick=()=>{
+      questions.splice(i,1);renderEditor();
+    };
+    area.appendChild(div);
+  });
+}
+
+function saveExam(){
+  let name=document.getElementById("examName").value.trim();
+  if(!name||!questions.length){
+    alert("Hãy nhập tên đề và ít nhất một câu hỏi.");
+    return;
+  }
+  if(questions.some(q=>!q.question.trim()||q.options.some(o=>!o.trim()))){
+    alert("Hãy hoàn thiện nội dung và các đáp án.");
+    return;
+  }
+  let exam={
+    id:Date.now(),
+    name,
+    time:Math.max(1,Number(document.getElementById("examTime").value)||45),
+    questions:JSON.parse(JSON.stringify(questions))
+  };
+  exams.push(exam);
+  localStorage.setItem("azota_exams",JSON.stringify(exams));
+  questions=[];
+  renderEditor();
+  alert("Đã lưu đề thi!");
+  show("dashboard");
+}
+
+function renderExams(){
+  let list=document.getElementById("examList");
+  list.innerHTML="";
+  if(!exams.length){
+    list.innerHTML="<p class='muted'>Chưa có đề thi nào. Hãy tạo đề mới!</p>";
+    return;
+  }
+  exams.forEach(exam=>{
+    let div=document.createElement("div");
+    div.className="question";
+    let title=document.createElement("h3");
+    title.textContent=exam.name;
+    let info=document.createElement("p");
+    info.textContent=exam.questions.length+" câu hỏi • "+exam.time+" phút";
+    let start=document.createElement("button");
+    start.textContent="Làm bài";
+    start.onclick=()=>startExam(exam.id);
+    let del=document.createElement("button");
+    del.textContent="Xóa đề";
+    del.className="secondary";
+    del.onclick=()=>{
+      if(confirm("Bạn chắc chắn muốn xóa đề này?")){
+        exams=exams.filter(x=>x.id!==exam.id);
+        localStorage.setItem("azota_exams",JSON.stringify(exams));
+        renderExams();
+      }
+    };
+    div.append(title,info,start,del);
+    list.appendChild(div);
+  });
+}
+
+function startExam(id){
+  currentExam=exams.find(x=>x.id===id);
+  answers={};
+  if(!currentExam)return;
+  document.getElementById("takingTitle").textContent=currentExam.name;
+  let content=document.getElementById("quizContent");
+  content.innerHTML="";
+  currentExam.questions.forEach((q,i)=>{
+    let box=document.createElement("div");
+    box.className="question";
+    let title=document.createElement("h3");
+    title.textContent="Câu "+(i+1)+": "+q.question;
+    box.appendChild(title);
+    ["A","B","C","D"].forEach((letter,j)=>{
+      let label=document.createElement("label");
+      label.className="option";
+      let radio=document.createElement("input");
+      radio.type="radio";
+      radio.name="question"+i;
+      radio.value=letter;
+      radio.style.width="auto";
+      radio.onchange=()=>answers[i]=letter;
+      label.append(radio,document.createTextNode(" "+letter+". "+q.options[j]));
+      box.appendChild(label);
+    });
+    content.appendChild(box);
+  });
+  secondsLeft=currentExam.time*60;
+  show("taking");
+  updateTimer();
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    secondsLeft--;
+    updateTimer();
+    if(secondsLeft<=0)submitExam();
+  },1000);
+}
+
+function updateTimer(){
+  let m=Math.floor(secondsLeft/60);
+  let s=secondsLeft%60;
+  document.getElementById("timer").textContent=
+    "Thời gian còn lại: "+m+":"+String(s).padStart(2,"0");
+}
+
+function submitExam(){
+  if(!currentExam)return;
+  clearInterval(timerInterval);
+  let correct=0;
+  let review=document.getElementById("review");
+  review.innerHTML="";
+  currentExam.questions.forEach((q,i)=>{
+    let ok=answers[i]===q.answer;
+    if(ok)correct++;
+    let p=document.createElement("p");
+    p.textContent="Câu "+(i+1)+": Bạn chọn "+(answers[i]||"Chưa chọn")+
+      " | Đáp án đúng: "+q.answer+" | "+(ok?"Đúng":"Sai");
+    review.appendChild(p);
+  });
+  let score=correct/currentExam.questions.length*10;
+  document.getElementById("score").textContent=
+    score.toFixed(2)+"/10 ("+correct+"/"+currentExam.questions.length+" câu đúng)";
+  show("result");
+}
+
+async function generateAI(){
+  let file=document.getElementById("document").files[0];
+  let status=document.getElementById("aiStatus");
+  if(!file){alert("Hãy chọn tài liệu trước.");return;}
+  status.textContent="Đang gửi tài liệu đến AI...";
+  try{
+    let form=new FormData();
+    form.append("file",file);
+    form.append("count",document.getElementById("aiCount").value);
+    let response=await fetch("/api/generate",{method:"POST",body:form});
+    let data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Không tạo được đề");
+    questions=data.questions;
+    document.getElementById("createMode").value="manual";
+    toggleMode();
+    renderEditor();
+    status.textContent="AI đã tạo câu hỏi. Hãy kiểm tra đáp án trước khi lưu.";
+  }catch(e){
+    status.textContent="Lỗi: "+e.message+
+      ". Bạn cần triển khai máy chủ AI tại /api/generate.";
+  }
+}
+
+addQuestion();
+renderExams();
+</script>
+</body>
+</html>
